@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="method-container">
+    <h1>Linear Least Squares (Polynomial Fitting)</h1>
+    
+    <section class="discussion">
+        <h2>📖 Mathematical Discussion</h2>
+        <p>Given a set of data points $(x_i, y_i)$, we want to find a polynomial of degree $m$:</p>
+        
+        <div class="formula">
+            $$y = a_0 + a_1 x + a_2 x^2 + \dots + a_m x^m$$
+        </div>
+        
+        <p>That minimizes the sum of squared residuals:</p>
+        <div class="formula">
+            $$S = \sum_{i=1}^{n} [y_i - (a_0 + a_1 x_i + \dots + a_m x_i^m)]^2$$
+        </div>
+        
+        <p>The solution is found by solving the <strong>normal equations</strong>:</p>
+        <div class="formula">
+            $$A^T A \, \mathbf{a} = A^T \mathbf{y}$$
+        </div>
+        
+        <p>where $A$ is the Vandermonde matrix:</p>
+        <div class="formula">
+            $$A = \begin{bmatrix}
+            1 & x_1 & x_1^2 & \cdots & x_1^m \\
+            1 & x_2 & x_2^2 & \cdots & x_2^m \\
+            \vdots & \vdots & \vdots & \ddots & \vdots \\
+            1 & x_n & x_n^2 & \cdots & x_n^m
+            \end{bmatrix}$$
+        </div>
+    </section>
+    
+    <section class="examples">
+        <h2>📝 Worked Examples</h2>
+        
+        <div class="example">
+            <h3>Example 1: Linear Fit (m=1)</h3>
+            <p>Data points: (1,2), (2,3), (3,5)</p>
+            <p><strong>Step 1:</strong> Build Vandermonde matrix A</p>
+            <div class="formula">$$A = \begin{bmatrix}1 & 1\\ 1 & 2\\ 1 & 3\end{bmatrix}$$</div>
+            
+            <p><strong>Step 2:</strong> Compute $A^T A$</p>
+            <div class="formula">$$A^T A = \begin{bmatrix}3 & 6\\ 6 & 14\end{bmatrix}$$</div>
+            
+            <p><strong>Step 3:</strong> Compute $A^T y$</p>
+            <div class="formula">$$A^T y = \begin{bmatrix}10\\ 23\end{bmatrix}$$</div>
+            
+            <p><strong>Step 4:</strong> Solve $\begin{bmatrix}3 & 6\\ 6 & 14\end{bmatrix} \begin{bmatrix}a_0\\ a_1\end{bmatrix} = \begin{bmatrix}10\\ 23\end{bmatrix}$</p>
+            <p>From first equation: $3a_0 + 6a_1 = 10$<br>
+            From second: $6a_0 + 14a_1 = 23$</p>
+            <p>Multiply first by 2: $6a_0 + 12a_1 = 20$<br>
+            Subtract from second: $2a_1 = 3 \Rightarrow a_1 = 1.5$<br>
+            Substitute back: $3a_0 + 6(1.5) = 10 \Rightarrow 3a_0 = 1 \Rightarrow a_0 = 0.333...$</p>
+            
+            <div class="result">
+                <strong>✅ Result:</strong> $y = 0.333 + 1.5x$
+            </div>
+        </div>
+        
+        <div class="example">
+            <h3>Example 2: Quadratic Fit (m=2)</h3>
+            <p>Data points: (0,1), (1,0), (2,3), (3,10)</p>
+            <p><strong>Step 1:</strong> Build Vandermonde matrix A (4×3)</p>
+            <div class="formula">$$A = \begin{bmatrix}
+            1 & 0 & 0\\
+            1 & 1 & 1\\
+            1 & 2 & 4\\
+            1 & 3 & 9
+            \end{bmatrix}$$</div>
+            
+            <p><strong>Step 2:</strong> Compute $A^T A$ (3×3 matrix)</p>
+            <div class="formula">$$A^T A = \begin{bmatrix}
+            4 & 6 & 14\\
+            6 & 14 & 36\\
+            14 & 36 & 98
+            \end{bmatrix}$$</div>
+            
+            <p><strong>Step 3:</strong> Compute $A^T y$</p>
+            <div class="formula">$$A^T y = \begin{bmatrix}
+            14\\ 34\\ 94
+            \end{bmatrix}$$</div>
+            
+            <p><strong>Step 4:</strong> Solve the system to get:</p>
+            <div class="formula">$$a_0 = 1,\quad a_1 = -2,\quad a_2 = 1$$</div>
+            
+            <div class="result">
+                <strong>✅ Result:</strong> $y = 1 - 2x + x^2 = (x-1)^2$
+            </div>
+        </div>
+    </section>
+    
+    <section class="calculator">
+        <h2>📱Interactive Calculator</h2>
+        
+        <div class="input-group">
+            <label>Polynomial Degree (0-5):</label>
+            <input type="number" id="degree" min="0" max="5" value="1">
+        </div>
+        
+        <div class="input-group">
+            <label>Data Points (JSON format):</label>
+            <textarea id="data-input" rows="5">
+{
+  "x": [1, 2, 3, 4, 5],
+  "y": [2.1, 3.8, 6.5, 9.2, 12.1]
+}
+            </textarea>
+            <small>Format: {"x": [x1,x2,...], "y": [y1,y2,...]}</small>
+        </div>
+        
+        <button onclick="calculateFit()">Calculate</button>
+        
+        <div id="results" style="display:none;">
+            <h3>Results</h3>
+            <div id="coefficients"></div>
+            <div id="r-squared"></div>
+            <div id="plot"></div>
+        </div>
+        
+        <div id="error" style="color:red; display:none;"></div>
+    </section>
+</div>
+{% endblock %}
